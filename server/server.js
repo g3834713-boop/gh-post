@@ -1,4 +1,3 @@
-
 const express = require('express');
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
@@ -437,7 +436,7 @@ app.get('/api/tracking/:code', async (req, res) => {
         const routes = routesResult.rows;
 
         try {
-            const daysToDelivery = row.daystodelivery || 60;
+            const daysToDelivery = row.daystodelivery ?? 60;
             const createdAt = row.createdat ? new Date(row.createdat) : new Date();
             const now = new Date();
             const elapsedMs = Math.max(0, now.getTime() - createdAt.getTime());
@@ -462,10 +461,16 @@ app.get('/api/tracking/:code', async (req, res) => {
             console.log(`Returning - currentLocation: ${row.currentlocation}, computedIndex: ${computedIndex}, storedIndex: ${storedIndex}, chosenIndex: ${chosenIndex}`);
 
             const out = { 
-                ...row, 
-                computedDaysRemaining, 
+                ...row,
+                trackingCode: row.trackingcode,
+                trackingcode: row.trackingcode,
+                currentLocation: row.currentlocation,
+                currentStatus: row.currentstatus,
+                daysToDelivery: row.daystodelivery,
+                estimatedDelivery: row.estimateddelivery,
+                computedDaysRemaining,
                 computedIndex: storedIndex >= 0 ? storedIndex : computedIndex,
-                computedLocation: row.currentlocation || computedLocation 
+                computedLocation: row.currentlocation || computedLocation
             };
             res.json({ "message": "success", "data": out });
 

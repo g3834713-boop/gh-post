@@ -224,7 +224,7 @@ function DeliveryStatus({ formData, setFormData }) {
             }}>
               <p style={{ color: '#666', margin: '0 0 0.5rem 0', fontSize: '0.9rem' }}>Estimated Days to Delivery</p>
               <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#1976D2' }}>
-                {trackingData.computedDaysRemaining || trackingData.daysToDelivery || 60} days
+                {trackingData.computedDaysRemaining ?? trackingData.daysToDelivery ?? 60} days
               </div>
             </div>
           )}
