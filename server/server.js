@@ -395,11 +395,17 @@ app.post('/api/tracking/generate', authenticateToken, async (req, res) => {
 
     const year = new Date().getFullYear();
     const randomNum = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
-    const trackingCode = `GH-PKG-${year}-${randomNum}`;
+    const trackingCode = req.body.trackingCode || `GH-PKG-${year}-${randomNum}`;
 
     const startingLocation = location || 'Shenzhen, China';
     const sql = `INSERT INTO tracking_codes (trackingCode, currentLocation, currentStatus, daysToDelivery, description)
-                 VALUES ($1, $2, $3, $4, $5) RETURNING id`;
+                 VALUES ($1, $2, $3, $4, $5)
+                 ON CONFLICT (trackingCode) DO UPDATE SET
+                   currentLocation = EXCLUDED.currentLocation,
+                   currentStatus = EXCLUDED.currentStatus,
+                   daysToDelivery = EXCLUDED.daysToDelivery,
+                   description = EXCLUDED.description
+                 RETURNING id`;
     const params = [trackingCode, startingLocation, 'Order Successful', daysToDelivery || 60, description || ''];
 
     try {

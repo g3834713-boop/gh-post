@@ -18,7 +18,7 @@ import './styles/index.css';
 
 function App() {
   const [formData, setFormData] = useState({
-    packageNumber: 'GH-PKG-2024-001234',
+    packageNumber: localStorage.getItem('activeTrackingCode') || '',
     fullName: '',
     phoneNumber: '',
     email: '',

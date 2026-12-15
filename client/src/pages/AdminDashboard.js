@@ -566,7 +566,7 @@ function AdminDashboard({ token }) {
                       <p><strong>Description:</strong> {code.description || 'N/A'}</p>
                       <p><strong>Current Location:</strong> {code.currentlocation || code.currentLocation || 'Not set'}</p>
                       <p><strong>Status:</strong> {code.currentstatus || code.currentStatus || 'N/A'}</p>
-                      <p><strong>Days to Delivery:</strong> {code.daystodelivery || code.daysToDelivery || 60}</p>
+                      <p><strong>Days to Delivery:</strong> {code.daystodelivery ?? code.daysToDelivery ?? 60}</p>
                       
                       {/* Customer Delivery Information */}
                       {(code.customerfullname || code.customerFullName) && (

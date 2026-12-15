@@ -124,6 +124,7 @@ function DeliveryStatus({ formData, setFormData }) {
       setTimeout(() => {
         setLoadingProgress(100);
         setTrackingData(json.data);
+        localStorage.setItem('activeTrackingCode', num);
         setFormData(prev => ({ ...prev, packageNumber: num }));
         setHasSearched(true);
         setIsLoading(false);
