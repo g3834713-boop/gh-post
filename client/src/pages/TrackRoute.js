@@ -56,8 +56,9 @@ function TrackRoute({ formData }) {
     
     // PRIORITY: Use admin-set currentLocation (user-facing truth)
     // If admin explicitly set a location, use it as the current progress
-    if (trackingData.currentLocation) {
-      const adminIdx = routeLocations.findIndex(r => r.location === trackingData.currentLocation);
+    if (trackingData.currentLocation || trackingData.currentlocation) {
+      const adminLocation = trackingData.currentLocation || trackingData.currentlocation;
+      const adminIdx = routeLocations.findIndex(r => r.location === adminLocation);
       if (adminIdx >= 0) {
         return adminIdx;
       }
@@ -113,7 +114,7 @@ function TrackRoute({ formData }) {
   // Determine the description/status for the current route location
   const currentLocationDescription = (routeLocations && routeLocations[currentIndex] && routeLocations[currentIndex].description)
     ? routeLocations[currentIndex].description
-    : (trackingData.currentStatus || trackingData.description || 'Order Placed');
+    : (trackingData.currentStatus || trackingData.currentstatus || trackingData.description || 'Order Placed');
 
   return (
     <div className="container">
@@ -122,8 +123,8 @@ function TrackRoute({ formData }) {
       <div className="status-card">
         <div className="status-header">
           <div className="status-number">Your Package Tracking Number</div>
-          <div className="package-number">{trackingData.trackingcode || trackingData.trackingCode}</div>
-          <div className="status-badge">📍 {trackingData.currentstatus || trackingData.currentStatus}</div>
+          <div className="package-number">{trackingData.trackingCode || trackingData.trackingcode}</div>
+          <div className="status-badge">📍 {trackingData.currentStatus || trackingData.currentstatus}</div>
         </div>
 
         {/* Days Remaining Counter */}
@@ -137,7 +138,7 @@ function TrackRoute({ formData }) {
         }}>
           <p style={{ color: '#666', margin: '0 0 0.5rem 0', fontSize: '0.9rem' }}>Estimated Days to Delivery</p>
           <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#1976D2' }}>
-            {daysRemaining || trackingData.daysToDelivery || 60} days
+            {daysRemaining ?? trackingData.daysToDelivery ?? trackingData.daystodelivery ?? 60} days
           </div>
           <p style={{ color: '#999', margin: '0.5rem 0 0 0', fontSize: '0.85rem' }}>
             Products shipped via sea freight
@@ -149,7 +150,7 @@ function TrackRoute({ formData }) {
           <div className="alert-icon">📦</div>
           <div className="alert-content">
             <h2>Current Location</h2>
-            <p style={{ fontSize: '1.1rem', fontWeight: '600' }}>{trackingData.currentLocation}</p>
+            <p style={{ fontSize: '1.1rem', fontWeight: '600' }}>{trackingData.currentLocation || trackingData.currentlocation}</p>
             <p style={{ marginTop: '0.5rem', color: '#666' }}>{currentLocationDescription}</p>
             {trackingData.description && trackingData.description !== currentLocationDescription && (
               <p style={{ marginTop: '0.5rem', fontStyle: 'italic', color: '#777' }}>

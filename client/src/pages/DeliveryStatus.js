@@ -153,8 +153,9 @@ function DeliveryStatus({ formData, setFormData }) {
     
     // PRIORITY: Use admin-set currentLocation (user-facing truth)
     // If admin explicitly set a location, use it as the current progress
-    if (trackingData.currentLocation) {
-      const adminIdx = routeLocations.findIndex(r => r.location === trackingData.currentLocation);
+    if (trackingData.currentLocation || trackingData.currentlocation) {
+      const adminLocation = trackingData.currentLocation || trackingData.currentlocation;
+      const adminIdx = routeLocations.findIndex(r => r.location === adminLocation);
       if (adminIdx >= 0) {
         return adminIdx;
       }
@@ -201,19 +202,19 @@ function DeliveryStatus({ formData, setFormData }) {
 
     const currentLocationDescription = (routeLocations && routeLocations[currentLocationIndex] && routeLocations[currentLocationIndex].description)
       ? routeLocations[currentLocationIndex].description
-      : (trackingData.currentStatus || trackingData.description || 'Order Placed');
+      : (trackingData.currentStatus || trackingData.currentstatus || trackingData.description || 'Order Placed');
     return (
       <div className="container">
         <StepIndicator currentStep={1} />
         <div className="status-card">
           <div className="status-header">
             <div className="status-number">Your Package Tracking Number</div>
-            <div className="package-number">{trackingData.trackingcode || trackingData.trackingCode}</div>
-            <div className="status-badge">📍 {trackingData.currentstatus || trackingData.currentStatus}</div>
+            <div className="package-number">{trackingData.trackingCode || trackingData.trackingcode}</div>
+            <div className="status-badge">📍 {trackingData.currentStatus || trackingData.currentstatus}</div>
           </div>
 
           {/* Days Remaining Counter (if available) */}
-          {(trackingData.computedDaysRemaining !== undefined || trackingData.daysToDelivery) && (
+          {(trackingData.computedDaysRemaining !== undefined || trackingData.daysToDelivery !== undefined || trackingData.daystodelivery !== undefined) && (
             <div style={{
               backgroundColor: '#E3F2FD',
               border: '2px solid #1976D2',
@@ -224,7 +225,7 @@ function DeliveryStatus({ formData, setFormData }) {
             }}>
               <p style={{ color: '#666', margin: '0 0 0.5rem 0', fontSize: '0.9rem' }}>Estimated Days to Delivery</p>
               <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#1976D2' }}>
-                {trackingData.computedDaysRemaining ?? trackingData.daysToDelivery ?? 60} days
+                {trackingData.computedDaysRemaining ?? trackingData.daysToDelivery ?? trackingData.daystodelivery ?? 60} days
               </div>
             </div>
           )}
@@ -248,7 +249,7 @@ function DeliveryStatus({ formData, setFormData }) {
             <div className="alert-icon">📦</div>
             <div className="alert-content">
               <h2>Current Location</h2>
-              <p>{trackingData.currentLocation}</p>
+              <p>{trackingData.currentLocation || trackingData.currentlocation}</p>
               <p className="status-text">{currentLocationDescription}</p>
               {trackingData.description && trackingData.description !== currentLocationDescription && (
                 <p style={{ marginTop: '0.5rem', fontStyle: 'italic', color: '#777' }}>
