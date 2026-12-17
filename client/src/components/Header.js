@@ -12,10 +12,7 @@ const Header = ({ formData }) => {
           <strong>Email:</strong> info@ghpostoff.com.gh
         </p>
       </div>
-      <div className="top-header-right">
-        <a href="tel:+233xxx">📞 +233 (0) 362 291 130</a>
-        <a href="https://wa.me/233xxx">💬 WhatsApp</a>
-      </div>
+      <div className="top-header-right"></div>
     </div>
   );
 };

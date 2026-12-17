@@ -24,7 +24,6 @@ const Footer = () => {
         <div className="footer-column">
           <h4>Connect with Us</h4>
           <ul>
-            <li><a href="https://wa.me/233xxx">💬 WhatsApp</a></li>
             <li><a href="#feedback">⚐ Provide Website Feedback</a></li>
           </ul>
         </div>

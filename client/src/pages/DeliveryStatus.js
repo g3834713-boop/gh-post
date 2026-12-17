@@ -201,9 +201,11 @@ function DeliveryStatus({ formData, setFormData }) {
   if (hasSearched && trackingData) {
     const currentLocationIndex = getCurrentLocationIndex();
 
-    const currentLocationDescription = (routeLocations && routeLocations[currentLocationIndex] && routeLocations[currentLocationIndex].description)
-      ? routeLocations[currentLocationIndex].description
-      : (trackingData.currentStatus || trackingData.currentstatus || trackingData.description || 'Order Placed');
+    const currentLocationDescription = trackingData.staticHold
+      ? (trackingData.staticMessage || 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.')
+      : ((routeLocations && routeLocations[currentLocationIndex] && routeLocations[currentLocationIndex].description)
+        ? routeLocations[currentLocationIndex].description
+        : (trackingData.currentstatus || trackingData.currentStatus || trackingData.description || 'Order Placed'));
     return (
       <div className="container">
         <StepIndicator currentStep={1} />
@@ -275,7 +277,7 @@ function DeliveryStatus({ formData, setFormData }) {
         </div>
 
         <div style={{ marginTop: '2rem', textAlign: 'center', color: '#666', fontSize: '0.9rem' }}>
-          <p>Need help? Contact Ghana Post Customer Service at +233 (0) 362 291 130</p>
+          <p>For shipment-specific information, please refer to your shipper or designated shipping representative.</p>
         </div>
       </div>
     );
@@ -315,7 +317,7 @@ function DeliveryStatus({ formData, setFormData }) {
         </div>
 
         <div style={{ marginTop: '2rem', textAlign: 'center', color: '#666', fontSize: '0.9rem' }}>
-          <p>Need help? Contact Ghana Post Customer Service at +233 (0) 362 291 130</p>
+          <p>For shipment-specific information, please refer to your shipper or designated shipping representative.</p>
         </div>
       </div>
     );
@@ -358,7 +360,7 @@ function DeliveryStatus({ formData, setFormData }) {
       </div>
 
       <div style={{ marginTop: '2rem', textAlign: 'center', color: '#666', fontSize: '0.9rem' }}>
-        <p>Need help? Contact Ghana Post Customer Service at +233 (0) 362 291 130</p>
+        <p>For shipment-specific information, please refer to your shipper or designated shipping representative.</p>
       </div>
     </div>
   );

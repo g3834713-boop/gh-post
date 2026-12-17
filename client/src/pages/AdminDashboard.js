@@ -19,7 +19,9 @@ function AdminDashboard({ token }) {
   const [trackingForm, setTrackingForm] = useState({
     description: '',
     location: '',
-    daysToDelivery: 60
+    daysToDelivery: 60,
+    staticHold: false,
+    staticMessage: 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.'
   });
   const [selectedTrackingCode, setSelectedTrackingCode] = useState(null);
   const [showTrackingModal, setShowTrackingModal] = useState(false);
@@ -198,7 +200,9 @@ function AdminDashboard({ token }) {
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
-          currentLocation: trackingForm.location
+          currentLocation: trackingForm.location,
+          staticHold: trackingForm.location === 'Accra Customs' ? trackingForm.staticHold : false,
+          staticMessage: trackingForm.staticMessage
         })
       });
 
@@ -260,14 +264,26 @@ function AdminDashboard({ token }) {
   const openTrackingModal = (code) => {
     setSelectedTrackingCode(code);
     const currentLoc = code.currentlocation || code.currentLocation || '';
-    setTrackingForm({ description: '', location: currentLoc });
+    setTrackingForm({
+      description: '',
+      location: currentLoc,
+      daysToDelivery: code.daystodelivery ?? code.daysToDelivery ?? 60,
+      staticHold: Boolean(code.statichold ?? code.staticHold),
+      staticMessage: code.staticmessage ?? code.staticMessage ?? 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.'
+    });
     setShowTrackingModal(true);
   };
 
   const closeTrackingModal = () => {
     setShowTrackingModal(false);
     setSelectedTrackingCode(null);
-    setTrackingForm({ description: '', location: '' });
+    setTrackingForm({
+      description: '',
+      location: '',
+      daysToDelivery: 60,
+      staticHold: false,
+      staticMessage: 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.'
+    });
   };
 
   return (
@@ -789,6 +805,30 @@ function AdminDashboard({ token }) {
                   ))}
                 </select>
               </div>
+
+              {trackingForm.location === 'Accra Customs' && (
+                <div style={{ marginTop: '1.25rem', padding: '1rem', border: '1px solid #ddd', borderRadius: '8px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontWeight: '600' }}>
+                    <input
+                      type="checkbox"
+                      checked={trackingForm.staticHold}
+                      onChange={(e) => setTrackingForm({ ...trackingForm, staticHold: e.target.checked })}
+                    />
+                    Hold this package at Customs Clearance until released
+                  </label>
+                  {trackingForm.staticHold && (
+                    <div className="form-group" style={{ marginTop: '1rem' }}>
+                      <label>Static customs message</label>
+                      <textarea
+                        value={trackingForm.staticMessage}
+                        onChange={(e) => setTrackingForm({ ...trackingForm, staticMessage: e.target.value })}
+                        rows={5}
+                        className="form-control"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
                 <button

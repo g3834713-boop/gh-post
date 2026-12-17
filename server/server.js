@@ -85,20 +85,16 @@ const initializeDatabase = async () => {
                 customerCity TEXT,
                 customerRegion TEXT,
                 customerPostalCode TEXT,
-                customerCountry TEXT
+                customerCountry TEXT,
+                staticHold BOOLEAN DEFAULT FALSE,
+                staticMessage TEXT,
+                holdRemainingDays INTEGER
             )
         `);
 
-        // Create tracking route locations table
-        await pool.query(`
-            CREATE TABLE IF NOT EXISTS route_locations (
-                id SERIAL PRIMARY KEY,
-                routeorder INTEGER,
-                location TEXT UNIQUE,
-                country TEXT,
-                description TEXT
-            )
-        `);
+        await pool.query('ALTER TABLE tracking_codes ADD COLUMN IF NOT EXISTS staticHold BOOLEAN DEFAULT FALSE');
+        await pool.query('ALTER TABLE tracking_codes ADD COLUMN IF NOT EXISTS staticMessage TEXT');
+        await pool.query('ALTER TABLE tracking_codes ADD COLUMN IF NOT EXISTS holdRemainingDays INTEGER');
 
         // Insert default route locations if they don't exist
         const defaultLocations = [
@@ -391,22 +387,38 @@ app.get('/api/tracking/routes', async (req, res) => {
 
 // POST /api/tracking/generate - Generate new tracking code (admin only)
 app.post('/api/tracking/generate', authenticateToken, async (req, res) => {
-    const { description, daysToDelivery, location } = req.body;
+    const { description, daysToDelivery, location, staticHold, staticMessage } = req.body;
 
     const year = new Date().getFullYear();
     const randomNum = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
     const trackingCode = req.body.trackingCode || `GH-PKG-${year}-${randomNum}`;
 
     const startingLocation = location || 'Shenzhen, China';
-    const sql = `INSERT INTO tracking_codes (trackingCode, currentLocation, currentStatus, daysToDelivery, description)
-                 VALUES ($1, $2, $3, $4, $5)
+    const isCustomsHold = staticHold === true && startingLocation === 'Accra Customs';
+    const defaultStaticMessage = 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.';
+    const initialDays = daysToDelivery ?? 60;
+
+    const sql = `INSERT INTO tracking_codes (trackingCode, currentLocation, currentStatus, daysToDelivery, description, staticHold, staticMessage, holdRemainingDays)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
                  ON CONFLICT (trackingCode) DO UPDATE SET
                    currentLocation = EXCLUDED.currentLocation,
                    currentStatus = EXCLUDED.currentStatus,
                    daysToDelivery = EXCLUDED.daysToDelivery,
-                   description = EXCLUDED.description
+                   description = EXCLUDED.description,
+                   staticHold = EXCLUDED.staticHold,
+                   staticMessage = EXCLUDED.staticMessage,
+                   holdRemainingDays = EXCLUDED.holdRemainingDays
                  RETURNING id`;
-    const params = [trackingCode, startingLocation, 'Order Successful', daysToDelivery || 60, description || ''];
+    const params = [
+        trackingCode,
+        startingLocation,
+        isCustomsHold ? 'Customs Clearance Hold' : 'Order Successful',
+        initialDays,
+        description || '',
+        isCustomsHold,
+        isCustomsHold ? (staticMessage || defaultStaticMessage) : null,
+        isCustomsHold ? initialDays : null
+    ];
 
     try {
         const result = await pool.query(sql, params);
@@ -416,8 +428,10 @@ app.post('/api/tracking/generate', authenticateToken, async (req, res) => {
                 id: result.rows[0].id,
                 trackingCode,
                 currentLocation: startingLocation,
-                currentStatus: 'Order Successful',
-                daysToDelivery: daysToDelivery || 60
+                currentStatus: isCustomsHold ? 'Customs Clearance Hold' : 'Order Successful',
+                daysToDelivery: initialDays,
+                staticHold: isCustomsHold,
+                staticMessage: isCustomsHold ? (staticMessage || defaultStaticMessage) : null
             }
         });
     } catch (err) {
@@ -442,41 +456,54 @@ app.get('/api/tracking/:code', async (req, res) => {
         const routes = routesResult.rows;
 
         try {
-            const daysToDelivery = row.daystodelivery ?? 60;
-            const createdAt = row.createdat ? new Date(row.createdat) : new Date();
-            const now = new Date();
-            const elapsedMs = Math.max(0, now.getTime() - createdAt.getTime());
-            const elapsedDays = Math.floor(elapsedMs / (24 * 60 * 60 * 1000));
-            const computedDaysRemaining = Math.max(0, daysToDelivery - elapsedDays);
+            const staticHold = Boolean(row.statichold);
+            const staticMessage = row.staticmessage || 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release. Thank you for your understanding and cooperation.';
 
-            const n = routes.length || 1;
-            const fraction = daysToDelivery > 0 ? (elapsedDays / daysToDelivery) : 1;
-            let computedIndex = Math.min(n - 1, Math.floor(fraction * (n - 1)));
-            if (computedIndex < 0) computedIndex = 0;
+            let computedDaysRemaining;
+            let computedIndex;
+            let computedLocation;
 
-            let storedIndex = 0;
-            if (row.currentlocation) {
-                const si = routes.findIndex(r => r.location === row.currentlocation);
-                storedIndex = si >= 0 ? si : 0;
-                console.log(`Admin set location: "${row.currentlocation}", found at index: ${storedIndex}`);
+            if (staticHold) {
+                const customsIndex = routes.findIndex(r => r.location === 'Accra Customs');
+                computedIndex = customsIndex >= 0 ? customsIndex : Math.max(0, routes.findIndex(r => r.location === row.currentlocation));
+                computedLocation = 'Accra Customs';
+                computedDaysRemaining = row.holdremainingdays ?? row.daystodelivery ?? 60;
+            } else {
+                const daysToDelivery = row.daystodelivery ?? 60;
+                const createdAt = row.createdat ? new Date(row.createdat) : new Date();
+                const now = new Date();
+                const elapsedMs = Math.max(0, now.getTime() - createdAt.getTime());
+                const elapsedDays = Math.floor(elapsedMs / (24 * 60 * 60 * 1000));
+                computedDaysRemaining = Math.max(0, daysToDelivery - elapsedDays);
+
+                const n = routes.length || 1;
+                const fraction = daysToDelivery > 0 ? (elapsedDays / daysToDelivery) : 1;
+                computedIndex = Math.min(n - 1, Math.floor(fraction * (n - 1)));
+                if (computedIndex < 0) computedIndex = 0;
+
+                if (row.currentlocation) {
+                    const storedIndex = routes.findIndex(r => r.location === row.currentlocation);
+                    if (storedIndex >= 0) computedIndex = storedIndex;
+                }
+                computedLocation = routes[computedIndex] ? routes[computedIndex].location : row.currentlocation;
             }
 
-            const chosenIndex = Math.max(storedIndex, computedIndex);
-            const computedLocation = routes[chosenIndex] ? routes[chosenIndex].location : row.currentlocation;
-
-            console.log(`Returning - currentLocation: ${row.currentlocation}, computedIndex: ${computedIndex}, storedIndex: ${storedIndex}, chosenIndex: ${chosenIndex}`);
-
-            const out = { 
+            const out = {
                 ...row,
                 trackingCode: row.trackingcode,
                 trackingcode: row.trackingcode,
-                currentLocation: row.currentlocation,
-                currentStatus: row.currentstatus,
+                currentLocation: staticHold ? 'Accra Customs' : row.currentlocation,
+                currentStatus: staticHold ? 'Customs Clearance Hold' : row.currentstatus,
+                currentlocation: staticHold ? 'Accra Customs' : row.currentlocation,
+                currentstatus: staticHold ? 'Customs Clearance Hold' : row.currentstatus,
                 daysToDelivery: row.daystodelivery,
                 estimatedDelivery: row.estimateddelivery,
+                staticHold,
+                staticMessage,
+                holdRemainingDays: row.holdremainingdays,
                 computedDaysRemaining,
-                computedIndex: storedIndex >= 0 ? storedIndex : computedIndex,
-                computedLocation: row.currentlocation || computedLocation
+                computedIndex,
+                computedLocation
             };
             res.json({ "message": "success", "data": out });
 
@@ -529,38 +556,62 @@ app.get('/api/tracking', authenticateToken, async (req, res) => {
 
 // PATCH /api/tracking/:id/location - Update tracking location (admin only)
 app.patch('/api/tracking/:id/location', authenticateToken, async (req, res) => {
-    const { currentLocation, currentStatus, daysToDelivery } = req.body;
-    
-    console.log(`Updating tracking ID ${req.params.id} with location: "${currentLocation}"`);
-    
-    let updates = [];
-    let params = [];
-    let paramIndex = 1;
-
-    if (currentLocation) {
-        updates.push(`currentLocation = $${paramIndex++}`);
-        params.push(currentLocation);
-    }
-    if (currentStatus) {
-        updates.push(`currentStatus = $${paramIndex++}`);
-        params.push(currentStatus);
-    }
-    if (daysToDelivery !== undefined) {
-        updates.push(`daysToDelivery = $${paramIndex++}`);
-        params.push(daysToDelivery);
-    }
-    
-    if (updates.length === 0) {
-        return res.status(400).json({ "error": "No fields to update" });
-    }
-
-    params.push(req.params.id);
-    const sql = `UPDATE tracking_codes SET ${updates.join(', ')} WHERE id = $${paramIndex} RETURNING *`;
+    const { currentLocation, currentStatus, daysToDelivery, staticHold, staticMessage } = req.body;
 
     try {
+        const existingResult = await pool.query('SELECT * FROM tracking_codes WHERE id = $1', [req.params.id]);
+        if (existingResult.rowCount === 0) {
+            return res.status(404).json({ "error": "Tracking code not found" });
+        }
+
+        const existing = existingResult.rows[0];
+        const isCustomsHold = staticHold === true && currentLocation === 'Accra Customs';
+        const defaultStaticMessage = 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.';
+
+        let updates = [];
+        let params = [];
+        let paramIndex = 1;
+
+        if (currentLocation) {
+            updates.push(`currentLocation = $${paramIndex++}`);
+            params.push(currentLocation);
+        }
+        if (currentStatus) {
+            updates.push(`currentStatus = $${paramIndex++}`);
+            params.push(currentStatus);
+        }
+        if (daysToDelivery !== undefined) {
+            updates.push(`daysToDelivery = $${paramIndex++}`);
+            params.push(daysToDelivery);
+        }
+
+        if (staticHold !== undefined) {
+            updates.push(`staticHold = $${paramIndex++}`);
+            params.push(isCustomsHold);
+
+            if (isCustomsHold) {
+                const heldRemaining = existing.holdremainingdays ?? existing.daystodelivery ?? daysToDelivery ?? 60;
+                updates.push(`holdRemainingDays = $${paramIndex++}`);
+                params.push(heldRemaining);
+                updates.push(`staticMessage = $${paramIndex++}`);
+                params.push(staticMessage || defaultStaticMessage);
+            } else {
+                const resumedDays = existing.holdremainingdays ?? existing.daystodelivery ?? daysToDelivery ?? 60;
+                updates.push(`createdAt = CURRENT_TIMESTAMP`);
+                updates.push(`daysToDelivery = $${paramIndex++}`);
+                params.push(resumedDays);
+                updates.push(`holdRemainingDays = NULL`);
+            }
+        }
+
+        if (updates.length === 0) {
+            return res.status(400).json({ "error": "No fields to update" });
+        }
+
+        params.push(req.params.id);
+        const sql = `UPDATE tracking_codes SET ${updates.join(', ')} WHERE id = $${paramIndex} RETURNING *`;
         const result = await pool.query(sql, params);
-        console.log(`Updated ${result.rowCount} rows`);
-        
+
         if (result.rowCount > 0) {
             res.json({ "message": "Tracking updated successfully", "data": result.rows[0] });
         } else {

@@ -95,12 +95,6 @@ const ContactUs = () => {
           </div>
 
           <div className="info-section">
-            <h3>📞 Phone</h3>
-            <p>+233 (0) 362 291 130<br/>
-               +233 (0) 362 291 130</p>
-          </div>
-
-          <div className="info-section">
             <h3>✉️ Email</h3>
             <p>
               <a href="mailto:info@ghpostoff.com.gh">info@ghpostoff.com.gh</a><br/>
@@ -122,6 +116,11 @@ const ContactUs = () => {
               <a href="https://www.twitter.com/ghanapost" target="_blank" rel="noopener noreferrer"> Twitter</a> | 
               <a href="https://www.instagram.com/ghanapost" target="_blank" rel="noopener noreferrer"> Instagram</a>
             </p>
+          </div>
+
+          <div className="info-section">
+            <h3>Shipment Information</h3>
+            <p>Please refer to your shipper or designated shipping representative for shipment-specific information.</p>
           </div>
         </div>
 

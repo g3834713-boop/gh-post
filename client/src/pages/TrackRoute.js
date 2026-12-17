@@ -112,9 +112,11 @@ function TrackRoute({ formData }) {
   const currentIndex = getCurrentLocationIndex();
 
   // Determine the description/status for the current route location
-  const currentLocationDescription = (routeLocations && routeLocations[currentIndex] && routeLocations[currentIndex].description)
-    ? routeLocations[currentIndex].description
-    : (trackingData.currentStatus || trackingData.currentstatus || trackingData.description || 'Order Placed');
+  const currentLocationDescription = trackingData.staticHold
+    ? (trackingData.staticMessage || 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.')
+    : ((routeLocations && routeLocations[currentIndex] && routeLocations[currentIndex].description)
+      ? routeLocations[currentIndex].description
+      : (trackingData.currentStatus || trackingData.currentstatus || trackingData.description || 'Order Placed'));
 
   return (
     <div className="container">
@@ -220,7 +222,7 @@ function TrackRoute({ formData }) {
       </div>
 
       <div style={{ marginTop: '2rem', textAlign: 'center', color: '#666', fontSize: '0.9rem' }}>
-        <p>Need help? Contact Ghana Post Customer Service at +233 (0) 362 291 130</p>
+        <p>For shipment-specific information, please refer to your shipper or designated shipping representative.</p>
       </div>
     </div>
   );

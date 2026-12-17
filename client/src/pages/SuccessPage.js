@@ -14,14 +14,11 @@ function SuccessPage() {
           Your delivery address has been successfully saved.
         </p>
         <p>
-          Your package will be delivered to the updated address within <strong>given business days</strong>.
+          Your delivery address has been recorded for this shipment. Please contact your shipper or designated shipping representative for information about delivery arrangements and prior notices.
         </p>
-        <div style={{ marginTop: '2rem', fontSize: '0.9rem', lineHeight: '1.8' }}>
-          <p>📍 You can track your delivery status using your package number anytime.</p>
-          <p>📞 Need help? Contact Ghana Post Customer Service</p>
-        </div>
-        <div style={{ marginTop: '2rem' }}>
-          <p style={{ color: '#999', fontSize: '0.9rem' }}>Message us at +233 800 800 800 on WhatsApp if you have any questions</p>
+        <div style={{ marginTop: '2rem', fontSize: '0.95rem', lineHeight: '1.8' }}>
+          <p>📍 You may continue to track your delivery status using your package number.</p>
+          <p>For shipment-specific information, please refer to the shipper or freight representative listed in your shipping documents.</p>
         </div>
       </div>
     </div>
