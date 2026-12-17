@@ -2,6 +2,8 @@
   "version": 2,
   "buildCommand": "npm run build",
   "outputDirectory": "build",
-  "regions": ["iad1"],
-  "public": true
+  "framework": "create-react-app",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }
