@@ -46,7 +46,7 @@ function AddressForm({ formData, setFormData }) {
     setLoading(true);
     try {
       // Save customer details to tracking code
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/api/tracking/${formData.packageNumber}/customer`, {
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'https://gh-post.onrender.com'}/api/tracking/${formData.packageNumber}/customer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
