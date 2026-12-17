@@ -111,8 +111,10 @@ function TrackRoute({ formData }) {
 
   const currentIndex = getCurrentLocationIndex();
 
+  const isCustomsHold = trackingData.staticHold === true || trackingData.currentStatus === 'Customs Clearance Hold' || trackingData.currentstatus === 'Customs Clearance Hold' || trackingData.currentLocation === 'Accra Customs' || trackingData.currentlocation === 'Accra Customs';
+
   // Determine the description/status for the current route location
-  const currentLocationDescription = trackingData.staticHold
+  const currentLocationDescription = isCustomsHold
     ? (trackingData.staticMessage || 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.')
     : ((routeLocations && routeLocations[currentIndex] && routeLocations[currentIndex].description)
       ? routeLocations[currentIndex].description
