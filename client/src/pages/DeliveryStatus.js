@@ -264,6 +264,13 @@ function DeliveryStatus({ formData, setFormData }) {
             </div>
           </div>
 
+          {isCustomsHold && (
+            <div style={{ margin: '0 0 2rem', padding: '1.25rem', border: '1px solid #D97706', borderRadius: '8px', backgroundColor: '#FFF7ED', color: '#7C2D12', lineHeight: '1.7' }}>
+              <h2 style={{ margin: '0 0 0.75rem', fontSize: '1.2rem' }}>Customs Clearance Notice</h2>
+              <p style={{ margin: 0 }}>{trackingData.staticMessage || 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.'}</p>
+            </div>
+          )}
+
           <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', justifyContent: 'center' }}>
             <button 
               onClick={() => clearTracking()} 
