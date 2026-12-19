@@ -81,7 +81,9 @@ function AdminDashboard({ token }) {
         setRouteLocations((routesData.data || []).map(location =>
           location.location === 'Accra Customs'
             ? { ...location, location: 'Customs Clearance' }
-            : location
+            : location.location === 'Ghana Post Hub'
+              ? { ...location, location: 'Ghana Logistics Hub' }
+              : location
        ));
       } else {
         console.error('Failed to load routes:', routesRes.status);
@@ -297,7 +299,7 @@ function AdminDashboard({ token }) {
         <div>
           <h1>Admin Dashboard</h1>
           <p style={{ color: '#666', marginTop: '0.5rem' }}>
-            Ghana Post Submissions & Tracking Management
+            Ghana Logistics Submissions & Tracking Management
           </p>
         </div>
         <div style={{ display: 'flex', gap: '1rem' }}>

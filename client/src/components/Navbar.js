@@ -12,7 +12,7 @@ function Navbar({ adminToken, onLogout }) {
   return (
     <nav className="navbar">
       <Link to="/" className="navbar-brand" style={{ textDecoration: 'none', color: 'white' }}>
-        <span className="navbar-brand-text">Ghana Post</span>
+          <span className="navbar-brand-text">Ghana Logistics</span>
       </Link>
       <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
         <Link to="/" style={{ color: 'white', textDecoration: 'none', fontWeight: '600' }}>🚚 Track New Package</Link>
@@ -32,7 +32,7 @@ function Navbar({ adminToken, onLogout }) {
         ) : null}
         <img
           src="https://www.ghanapost.com.gh/_next/image?url=%2Flogo2.png&w=384&q=75"
-          alt="Ghana Post Logo"
+          alt="Ghana Logistics Logo"
           className="navbar-logo-right"
         />
       </div>

@@ -34,7 +34,7 @@ function AdminLogin({ setAdminToken }) {
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
           <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔐</div>
           <h2 style={{ color: '#003DA5', marginBottom: '0.5rem' }}>Admin Login</h2>
-          <p style={{ color: '#666' }}>Ghana Post Submissions Dashboard</p>
+          <p style={{ color: '#666' }}>Ghana Logistics Submissions Dashboard</p>
         </div>
 
         {error && (

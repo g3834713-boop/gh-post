@@ -73,7 +73,7 @@ const Services = () => {
       </div>
 
       <section className="why-choose-ghana-post">
-        <h2>Why Choose Ghana Post?</h2>
+        <h2>Why Choose Ghana Logistics?</h2>
         <div className="reasons-grid">
           <div className="reason-card">
             <h4>🏆 Trusted Since 1901</h4>
@@ -108,7 +108,7 @@ const Services = () => {
           <div className="step">
             <div className="step-number">1</div>
             <h4>Submit Your Package</h4>
-            <p>Bring your package to any Ghana Post office or use our online portal</p>
+            <p>Bring your package to a Ghana Logistics office or use our online portal</p>
           </div>
           <div className="step-arrow">→</div>
           <div className="step">

@@ -24,7 +24,7 @@ const AboutUs = () => {
         }}
       >
         <div className="hero-inner">
-          <h1>About Ghana Post</h1>
+          <h1>About Ghana Logistics</h1>
           <p className="hero-sub">Prompt, Efficient, Reliable and Secure Communication and Financial Services.</p>
         </div>
       </div>
@@ -33,7 +33,7 @@ const AboutUs = () => {
         <div className="content-main">
           <h2>Company History</h2>
           <p>
-            In July 1999, Ghana Postal Services Corporation was converted to a limited liability
+            In July 1999, Ghana Logisticsal Services Corporation was converted to a limited liability
             company. This conversion placed the company in the same legal and regulatory operating
             environment as similar private enterprises, enabling it to operate successfully in a
             competitive commercial environment and widening its objectives.
@@ -41,12 +41,12 @@ const AboutUs = () => {
 
           <p>
             As the nation's designated operator, with a network of 360 post offices across the
-            country, Ghana Post provides courier, financial services (remittances, post assurance,
+            country, Ghana Logistics provides courier, financial services (remittances, post assurance,
             and agency services), and traditional mail services.
           </p>
 
           <p>
-            Over the past 4 years, Ghana Post has been on a turnaround path leading to significant
+            Over the past 4 years, Ghana Logistics has been on a turnaround path leading to significant
             growth through innovation and the introduction of new services and expansion of its
             fleet. The digitisation of the Post Offices has been at the centre of the turnaround
             strategy, allowing the Company flexibility to easily add on new services, while the
@@ -71,7 +71,7 @@ const AboutUs = () => {
           </ul>
 
           <p>
-            In the year 2020 UPU report on performance of postal administrations, Ghana Post was rated
+            In the year 2020 UPU report on performance of postal administrations, Ghana Logistics was rated
             as the 57th world-best postal administration and 1st in Africa. In the same year, Ghana
             Post was ranked the 36th best administration among the EMS cooperative members of 192
             globally.
@@ -84,7 +84,7 @@ const AboutUs = () => {
           </p>
 
           <h3>Vision</h3>
-          <p>To make Ghana Post a commercially focused and compliance-driven organisation.</p>
+          <p>To make Ghana Logistics a commercially focused and compliance-driven organisation.</p>
 
           <h3>Core Values</h3>
           <p>Teamwork, Integrity, Drive, Excellence.</p>
@@ -102,7 +102,7 @@ const AboutUs = () => {
           <div className="side-card">
             <img
               src={getImageUrl('logo', 'https://www.ghanapost.com.gh/_next/image?url=%2Flogo2.png&w=384&q=75')}
-              alt="Ghana Post Logo"
+              alt="Ghana Logistics Logo"
               onError={() => handleImageError('logo')}
               loading="lazy"
             />

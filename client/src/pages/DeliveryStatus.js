@@ -23,7 +23,9 @@ function DeliveryStatus({ formData, setFormData }) {
           setRouteLocations((result.data || []).map(location =>
             location.location === 'Accra Customs'
               ? { ...location, location: 'Customs Clearance' }
-              : location
+              : location.location === 'Ghana Post Hub'
+                ? { ...location, location: 'Ghana Logistics Hub' }
+                : location
          ));
         }
       } catch (err) {

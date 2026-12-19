@@ -80,7 +80,7 @@ const ContactUs = () => {
   return (
     <div className="contact-us">
       <div className="contact-header">
-        <h1>Contact Ghana Post</h1>
+        <h1>Contact Ghana Logistics</h1>
         <p>We're here to help. Get in touch with us for any inquiries or feedback.</p>
       </div>
 
@@ -90,7 +90,7 @@ const ContactUs = () => {
           
           <div className="info-section">
             <h3>📍 Head Office</h3>
-            <p>Ghana Post Company Limited<br/>
+            <p>Ghana Logistics Company Limited<br/>
                Accra, Ghana</p>
           </div>
 
@@ -135,7 +135,7 @@ const ContactUs = () => {
 
           {isJobApplication && (
             <div className="job-application-notice">
-              You're applying for a position at Ghana Post. Please fill out the form below with your details.
+              You're applying for a position at Ghana Logistics. Please fill out the form below with your details.
             </div>
           )}
 

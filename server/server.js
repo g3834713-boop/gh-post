@@ -105,7 +105,7 @@ const initializeDatabase = async () => {
             { order: 5, location: 'Arabian Sea', country: 'International Waters', desc: 'In Transit' },
             { order: 6, location: 'Tema Port, Ghana', country: 'Ghana', desc: 'Port of Arrival' },
             { order: 7, location: 'Customs Clearance', country: 'Ghana', desc: 'Customs Clearance' },
-            { order: 8, location: 'Ghana Post Hub', country: 'Ghana', desc: 'Sorting & Distribution' },
+            { order: 8, location: 'Ghana Logistics Hub', country: 'Ghana', desc: 'Sorting & Distribution' },
             { order: 9, location: 'Local Delivery Station', country: 'Ghana', desc: 'Ready for Delivery' }
         ];
 
@@ -118,6 +118,9 @@ const initializeDatabase = async () => {
         await pool.query("UPDATE tracking_codes SET currentLocation = 'Customs Clearance' WHERE currentLocation = 'Accra Customs'");
         await pool.query("INSERT INTO route_locations (routeorder, location, country, description) VALUES (7, 'Customs Clearance', 'Ghana', 'Customs Clearance') ON CONFLICT (location) DO UPDATE SET routeorder = 7, country = 'Ghana', description = 'Customs Clearance'");
         await pool.query("DELETE FROM route_locations WHERE location = 'Accra Customs'");
+        await pool.query("UPDATE tracking_codes SET currentLocation = 'Ghana Logistics Hub' WHERE currentLocation = 'Ghana Post Hub'");
+        await pool.query("INSERT INTO route_locations (routeorder, location, country, description) VALUES (8, 'Ghana Logistics Hub', 'Ghana', 'Sorting & Distribution') ON CONFLICT (location) DO UPDATE SET routeorder = 8, country = 'Ghana', description = 'Sorting & Distribution'");
+        await pool.query("DELETE FROM route_locations WHERE location = 'Ghana Post Hub'");
 
         console.log('Database tables are ready.');
     } catch (err) {

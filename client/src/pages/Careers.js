@@ -61,7 +61,7 @@ const Careers = () => {
       <div className="careers-header">
         <h1>Careers</h1>
         <h2>Start your future here</h2>
-        <p>Ghana is the country we serve and proudly represent. Our people are the face, spirit, and future of Ghana Post. Join a workplace that's supportive, welcoming, and inclusive as we deliver more to all Ghanaians.</p>
+        <p>Ghana is the country we serve and proudly represent. Our people are the face, spirit, and future of Ghana Logistics. Join a workplace that's supportive, welcoming, and inclusive as we deliver more to all Ghanaians.</p>
       </div>
 
       <div className="careers-container">

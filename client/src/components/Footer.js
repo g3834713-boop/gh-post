@@ -6,10 +6,10 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer-content">
         <div className="footer-column">
-          <h4>Ghana Post</h4>
+          <h4>Ghana Logistics</h4>
           <ul>
             <li><Link to="/about">Our Company</Link></li>
-            <li><Link to="/careers">Working at Ghana Post</Link></li>
+            <li><Link to="/careers">Working at Ghana Logistics</Link></li>
             <li><Link to="/termsandconditions">Terms & Conditions</Link></li>
           </ul>
         </div>
@@ -29,7 +29,7 @@ const Footer = () => {
         </div>
       </div>
       <div className="footer-bottom">
-        <p>&copy; 2025 Ghana Post Company Limited. All Rights Reserved.</p>
+        <p>&copy; 2025 Ghana Logistics. All Rights Reserved.</p>
       </div>
     </footer>
   );
