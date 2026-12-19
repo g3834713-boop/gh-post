@@ -20,7 +20,11 @@ function DeliveryStatus({ formData, setFormData }) {
         const response = await fetch(`${process.env.REACT_APP_API_URL}/api/tracking/routes`);
         if (response.ok) {
           const result = await response.json();
-          setRouteLocations(result.data || []);
+          setRouteLocations((result.data || []).map(location =>
+            location.location === 'Accra Customs'
+              ? { ...location, location: 'Customs Clearance' }
+              : location
+         ));
         }
       } catch (err) {
         console.error('Failed to load routes', err);

@@ -78,7 +78,11 @@ function AdminDashboard({ token }) {
       if (routesRes.ok) {
         const routesData = await routesRes.json();
         console.log('Routes loaded:', routesData.data);
-        setRouteLocations(routesData.data || []);
+        setRouteLocations((routesData.data || []).map(location =>
+          location.location === 'Accra Customs'
+            ? { ...location, location: 'Customs Clearance' }
+            : location
+       ));
       } else {
         console.error('Failed to load routes:', routesRes.status);
       }
