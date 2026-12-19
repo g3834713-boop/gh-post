@@ -201,7 +201,7 @@ function DeliveryStatus({ formData, setFormData }) {
   if (hasSearched && trackingData) {
     const currentLocationIndex = getCurrentLocationIndex();
 
-    const isCustomsHold = trackingData.staticHold === true || trackingData.currentStatus === 'Customs Clearance Hold' || trackingData.currentstatus === 'Customs Clearance Hold' || trackingData.currentLocation === 'Accra Customs' || trackingData.currentlocation === 'Accra Customs';
+    const isCustomsHold = trackingData.staticHold === true || trackingData.currentStatus === 'Customs Clearance Hold' || trackingData.currentstatus === 'Customs Clearance Hold' || trackingData.currentLocation === 'Customs Clearance' || trackingData.currentlocation === 'Customs Clearance';
 
     const currentLocationDescription = isCustomsHold
       ? (trackingData.staticMessage || 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.')

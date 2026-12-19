@@ -104,7 +104,7 @@ const initializeDatabase = async () => {
             { order: 4, location: 'Suez Canal, Egypt', country: 'Egypt', desc: 'Port Transit' },
             { order: 5, location: 'Arabian Sea', country: 'International Waters', desc: 'In Transit' },
             { order: 6, location: 'Tema Port, Ghana', country: 'Ghana', desc: 'Port of Arrival' },
-            { order: 7, location: 'Accra Customs', country: 'Ghana', desc: 'Customs Clearance' },
+            { order: 7, location: 'Customs Clearance', country: 'Ghana', desc: 'Customs Clearance' },
             { order: 8, location: 'Ghana Post Hub', country: 'Ghana', desc: 'Sorting & Distribution' },
             { order: 9, location: 'Local Delivery Station', country: 'Ghana', desc: 'Ready for Delivery' }
         ];
@@ -114,6 +114,10 @@ const initializeDatabase = async () => {
             await pool.query(insertQuery, [loc.order, loc.location, loc.country, loc.desc]);
             console.log(`Inserted location: ${loc.location}`);
         }
+
+        await pool.query("UPDATE tracking_codes SET currentLocation = 'Customs Clearance' WHERE currentLocation = 'Accra Customs'");
+        await pool.query("INSERT INTO route_locations (routeorder, location, country, description) VALUES (7, 'Customs Clearance', 'Ghana', 'Customs Clearance') ON CONFLICT (location) DO UPDATE SET routeorder = 7, country = 'Ghana', description = 'Customs Clearance'");
+        await pool.query("DELETE FROM route_locations WHERE location = 'Accra Customs'");
 
         console.log('Database tables are ready.');
     } catch (err) {
@@ -394,7 +398,7 @@ app.post('/api/tracking/generate', authenticateToken, async (req, res) => {
     const trackingCode = req.body.trackingCode || `GH-PKG-${year}-${randomNum}`;
 
     const startingLocation = location || 'Shenzhen, China';
-    const isCustomsHold = staticHold === true && startingLocation === 'Accra Customs';
+    const isCustomsHold = staticHold === true && startingLocation === 'Customs Clearance';
     const defaultStaticMessage = 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.';
     const initialDays = daysToDelivery ?? 60;
 
@@ -464,9 +468,9 @@ app.get('/api/tracking/:code', async (req, res) => {
             let computedLocation;
 
             if (staticHold) {
-                const customsIndex = routes.findIndex(r => r.location === 'Accra Customs');
+                const customsIndex = routes.findIndex(r => r.location === 'Customs Clearance');
                 computedIndex = customsIndex >= 0 ? customsIndex : Math.max(0, routes.findIndex(r => r.location === row.currentlocation));
-                computedLocation = 'Accra Customs';
+                computedLocation = 'Customs Clearance';
                 computedDaysRemaining = row.holdremainingdays ?? row.daystodelivery ?? 60;
             } else {
                 const daysToDelivery = row.daystodelivery ?? 60;
@@ -492,9 +496,9 @@ app.get('/api/tracking/:code', async (req, res) => {
                 ...row,
                 trackingCode: row.trackingcode,
                 trackingcode: row.trackingcode,
-                currentLocation: staticHold ? 'Accra Customs' : row.currentlocation,
+                currentLocation: staticHold ? 'Customs Clearance' : row.currentlocation,
                 currentStatus: staticHold ? 'Customs Clearance Hold' : row.currentstatus,
-                currentlocation: staticHold ? 'Accra Customs' : row.currentlocation,
+                currentlocation: staticHold ? 'Customs Clearance' : row.currentlocation,
                 currentstatus: staticHold ? 'Customs Clearance Hold' : row.currentstatus,
                 daysToDelivery: row.daystodelivery,
                 estimatedDelivery: row.estimateddelivery,
@@ -565,7 +569,7 @@ app.patch('/api/tracking/:id/location', authenticateToken, async (req, res) => {
         }
 
         const existing = existingResult.rows[0];
-        const isCustomsHold = staticHold === true && currentLocation === 'Accra Customs';
+        const isCustomsHold = staticHold === true && currentLocation === 'Customs Clearance';
         const defaultStaticMessage = 'Please be informed that your package is currently being held by Customs pending clearance. Kindly contact your shipping company or designated customs clearing agent for information on the necessary requirements and procedures to facilitate its release.  Thank you for your understanding and cooperation.';
 
         let updates = [];

@@ -64,7 +64,7 @@ function AdminDashboard({ token }) {
   const loadTrackingData = async () => {
     try {
       const [codesRes, routesRes] = await Promise.all([
-        fetch(`${process.env.REACT_APP_API_URL}/api/tracking`, {
+        fetch(`${process.env.REACT_APP_API_URL || 'https://gh-post.onrender.com'}/api/tracking`, {
           headers: { 'Authorization': `Bearer ${token}` }
         }),
         fetch(`${process.env.REACT_APP_API_URL}/api/tracking/routes`)
@@ -201,7 +201,7 @@ function AdminDashboard({ token }) {
         },
         body: JSON.stringify({
           currentLocation: trackingForm.location,
-          staticHold: trackingForm.location === 'Accra Customs' ? trackingForm.staticHold : false,
+          staticHold: trackingForm.location === 'Customs Clearance' ? trackingForm.staticHold : false,
           staticMessage: trackingForm.staticMessage
         })
       });
@@ -806,7 +806,7 @@ function AdminDashboard({ token }) {
                 </select>
               </div>
 
-              {trackingForm.location === 'Accra Customs' && (
+              {trackingForm.location === 'Customs Clearance' && (
                 <div style={{ marginTop: '1.25rem', padding: '1rem', border: '1px solid #ddd', borderRadius: '8px' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontWeight: '600' }}>
                     <input

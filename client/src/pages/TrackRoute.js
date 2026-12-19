@@ -111,7 +111,7 @@ function TrackRoute({ formData }) {
 
   const currentIndex = getCurrentLocationIndex();
 
-  const isCustomsHold = trackingData.staticHold === true || trackingData.currentStatus === 'Customs Clearance Hold' || trackingData.currentstatus === 'Customs Clearance Hold' || trackingData.currentLocation === 'Accra Customs' || trackingData.currentlocation === 'Accra Customs';
+  const isCustomsHold = trackingData.staticHold === true || trackingData.currentStatus === 'Customs Clearance Hold' || trackingData.currentstatus === 'Customs Clearance Hold' || trackingData.currentLocation === 'Customs Clearance' || trackingData.currentlocation === 'Customs Clearance';
 
   // Determine the description/status for the current route location
   const currentLocationDescription = isCustomsHold
